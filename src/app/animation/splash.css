@@ -415,19 +415,28 @@
 }
 
 /* ================= Button Enter Portofolio ================= */
+/* Satu sumber lebar untuk tombol dan progress bar supaya panjangnya identik. */
+.splash-content {
+  --enter-cta-width: 254.5px;
+}
+
 .enter-btn {
+  width: var(--enter-cta-width);
+  max-width: calc(100vw - 32px);
   margin-top: 40px;
   padding: 12px 30px;
   background: transparent;
   border: 1px solid #00eaff;
   color: #00eaff;
   letter-spacing: 4px;
+  white-space: nowrap;
   transition:
     0.4s,
     transform 0.3s;
   opacity: 0;
   cursor: pointer;
-  animation: fadeIn 0.8s forwards 4.8s;
+  /* Tombol di-render setelah aset 100% + minimum 4.8 detik. */
+  animation: btnReveal 0.5s ease forwards;
   box-shadow: 0 0 10px rgba(0, 234, 255, 0.3);
 }
 
@@ -451,16 +460,104 @@
   pointer-events: none;
 }
 
+/* ================= ASSET PROGRESS BAR =================
+ * Menggantikan posisi tombol selama aset kritis di-preload. Stripes bergerak
+ * terus selama menunggu; lebar fill mengikuti progress aset yang benar-benar
+ * selesai (bukan timer). */
+.enter-progress {
+  /* Lebar sama dengan tombol ENTER PORTFOLIO, dan selalu center horizontal. */
+  width: var(--enter-cta-width);
+  max-width: calc(100vw - 32px);
+  margin: 40px auto 0;
+  opacity: 0;
+  cursor: default;
+  animation: fadeIn 0.6s ease forwards;
+}
+
+.enter-progress-track {
+  height: 18px;
+  padding: 3px;
+  border: 1px solid rgba(0, 234, 255, 0.65);
+  border-radius: 999px;
+  background: rgba(0, 234, 255, 0.08);
+  box-shadow: 0 0 10px rgba(0, 234, 255, 0.2);
+  overflow: hidden;
+}
+
+.enter-progress-fill {
+  height: 100%;
+  min-width: 8px;
+  border-radius: 999px;
+  background-color: rgba(0, 234, 255, 0.22);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(0, 234, 255, 0.85) 0 8px,
+    rgba(0, 234, 255, 0.15) 8px 16px
+  );
+  background-size: 22.63px 22.63px;
+  animation: stripedProgress 0.9s linear infinite;
+  transition: width 0.3s ease;
+}
+
+.enter-progress-label {
+  display: block;
+  margin-top: 8px;
+  color: #00eaff;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+@keyframes stripedProgress {
+  to {
+    background-position: 22.63px 0;
+  }
+}
+
+@keyframes btnReveal {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
 .under-text{
   font-size: 15px;
 }
 
 @media (max-width: 500px) {
+  .splash-content {
+    --enter-cta-width: 200.5px;
+  }
+
   .enter-btn {
     margin-top: 20px;
     padding: 8px 18px;
     letter-spacing: 2px;
     box-shadow: 0 0 6px rgba(0, 234, 255, 0.25);
+  }
+
+  .enter-progress {
+    margin-top: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter-btn {
+    opacity: 1;
+    animation: none;
+  }
+
+  .enter-progress {
+    opacity: 1;
+    animation: none;
+  }
+
+  .enter-progress-fill {
+    animation: none;
   }
 }
 

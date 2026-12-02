@@ -1011,14 +1011,14 @@ export default function ProjectsSection() {
           </div>
 
           {/* Progress bar + counter deck (digerakkan scrub, bukan React state) */}
-          <div className="ps-progress-row" aria-hidden="true">
+          {/* <div className="ps-progress-row" aria-hidden="true">
             <div className="ps-progress">
               <span ref={progressRef} className="ps-progress-bar" />
             </div>
             <span ref={counterRef} className="ps-counter">
               01 / {String(cards.length).padStart(2, "0")}
             </span>
-          </div>
+          </div> */}
         </div>
       </div>
     </section>

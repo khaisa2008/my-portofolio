@@ -5,6 +5,7 @@ import useMethod from "@/app/functions/UseHackerText";
 import CursorTrail from "@/app/.trash/CursorTrail";
 import GravityWell from "@/app/components/GravityWell";
 import UseParticle from "@/app/functions/UseParticle";
+import { UseAssetPreloader } from "@/app/functions/UseAssetPreloader";
 import "@/app/animation/splash.css";
 
 import { useEffect, useState } from "react";
@@ -13,15 +14,30 @@ type Props = {
   setShowMain: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
+/* Splash minimal tampil selama ini, walaupun aset sudah selesai lebih awal. */
+const MIN_SPLASH_MS = 4800;
+
 export default function SplashScreen({ setShowMain }: Props) {
   const { displayText, finished } = useMethod();
 
-  const [canEnter, setCanEnter] = useState(false);
-  
   // 1. Tambahkan state isAngry khusus di SplashScreen
   const [isAngry, setIsAngry] = useState(false);
 
+  /* Gate waktu minimum: tombol tidak boleh muncul sebelum 4.8 detik. */
+  const [minDelayDone, setMinDelayDone] = useState(false);
+
   const { initParticles } = UseParticle();
+  const { progress, ready: assetsReady } = UseAssetPreloader();
+
+  /* Tombol baru boleh muncul kalau aset kritis sudah 100% DAN splash sudah
+   * berjalan minimal 4.8 detik. */
+  const canEnter = assetsReady && minDelayDone;
+
+  useEffect(() => {
+    const timer = setTimeout(() => setMinDelayDone(true), MIN_SPLASH_MS);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const cleanup = initParticles();
@@ -29,14 +45,6 @@ export default function SplashScreen({ setShowMain }: Props) {
     return () => {
       cleanup?.();
     };
-  }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setCanEnter(true);
-    }, 5000);
-
-    return () => clearTimeout(timer);
   }, []);
 
   // 2. Deteksi perubahan class pada robot-head tanpa merubah file RobotHead
@@ -129,13 +137,36 @@ export default function SplashScreen({ setShowMain }: Props) {
             </div>
           </div>
 
-          <button
-            className={`enter-btn mt-3 ${isAngry ? "btn-angry" : ""}`}
-            onClick={enterPortfolio}
-            disabled={!canEnter}
-          >
-            ENTER PORTFOLIO
-          </button>
+          {canEnter ? (
+            <button
+              className={`enter-btn mt-3 ${isAngry ? "btn-angry" : ""}`}
+              onClick={enterPortfolio}
+            >
+              ENTER PORTFOLIO
+            </button>
+          ) : (
+            <div
+              className="enter-progress mt-3"
+              role="progressbar"
+              aria-label="Menyiapkan aset portofolio"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={progress}
+            >
+              <div className="enter-progress-track">
+                <div
+                  className="enter-progress-fill"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+
+              <span className="enter-progress-label" aria-live="polite">
+                {assetsReady && !minDelayDone
+                  ? "INITIALIZING…"
+                  : `LOADING ASSETS ${progress}%`}
+              </span>
+            </div>
+          )}
 
           <div className={`item item4 mt-4 under-text ${isAngry ? "text-angry-subtle" : ""}`}>
             Designed by M Khairul Unsa

@@ -12,7 +12,6 @@ const CONTACT_EMAIL = "hello@example.com";
 
 const content = {
   ID: {
-    eyebrow: "04 — Contact",
     title: "Hubungi Saya",
     subtitle: "Mari bekerja sama",
     nameLabel: "Nama",
@@ -40,7 +39,6 @@ const content = {
     successMsg: "Pesan terkirim! Saya akan membalas segera.",
   },
   EN: {
-    eyebrow: "04 — Contact",
     title: "Contact Me",
     subtitle: "Let's work together",
     nameLabel: "Name",
@@ -112,7 +110,6 @@ export default function ContactSection() {
       className={`contact-section container py-5 mb-5 scroll-margin-top ${isVisible ? "contact-visible" : ""}`}
     >
       <div className="section-title text-center mb-5">
-        <div className="section-eyebrow">{t.eyebrow}</div>
         <h2>{t.title}</h2>
         <p>{t.subtitle}</p>
       </div>

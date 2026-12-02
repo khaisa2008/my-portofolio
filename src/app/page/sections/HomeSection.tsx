@@ -183,7 +183,7 @@ export default function HomeSection() {
                 )}
               </div>
               <Image
-                src="/element/source_code.png"
+                src="/element/source_code.avif"
                 width={280}
                 height={190}
                 className="source-card"
