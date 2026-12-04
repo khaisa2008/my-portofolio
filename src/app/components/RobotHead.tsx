@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import useRobotHead from "../functions/UseRobotHead";
 
-export default function RobotHead() {
+type Props = {
+  onAngryChange?: (angry: boolean) => void;
+};
+
+export default function RobotHead({ onAngryChange }: Props) {
   const {
     eyeLeft,
     eyeRight,
@@ -18,7 +21,7 @@ export default function RobotHead() {
     handleLeftEyeClick,
     handleRightEyeClick,
     handleHeadClick,
-  } = useRobotHead();
+  } = useRobotHead({ onAngryChange });
 
   return (
     <div className="robot-wrapper">

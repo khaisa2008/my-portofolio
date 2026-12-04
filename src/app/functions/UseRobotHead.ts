@@ -2,7 +2,15 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 
-export default function useRobotHead() {
+type UseRobotHeadOptions = {
+  /* Dipanggil pada event click yang sama dengan setAngry supaya seluruh UI
+   * splash berubah merah persis bersamaan dengan robot head. */
+  onAngryChange?: (angry: boolean) => void;
+};
+
+export default function useRobotHead({
+  onAngryChange,
+}: UseRobotHeadOptions = {}) {
   const eyeLeft = useRef<HTMLDivElement>(null);
   const eyeRight = useRef<HTMLDivElement>(null);
   const headRef = useRef<HTMLDivElement>(null);
@@ -50,9 +58,11 @@ export default function useRobotHead() {
 
     if (clickCount.current >= 6) {
       setAngry(true);
+      onAngryChange?.(true);
 
       setTimeout(() => {
         setAngry(false);
+        onAngryChange?.(false);
         clickCount.current = 0;
       }, 3000);
     }
@@ -62,7 +72,7 @@ export default function useRobotHead() {
         clickCount.current--;
       }
     }, 1000);
-  }, [dizzy]);
+  }, [dizzy, onAngryChange]);
 
   /* ================= EYE FOLLOW ================= */
 

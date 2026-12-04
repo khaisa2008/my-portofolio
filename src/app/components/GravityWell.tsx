@@ -2,7 +2,16 @@
 
 import { useEffect, useRef } from "react";
 
-export default function GravityWell() {
+type GravityWellProps = {
+  /* Getter agar animation loop (yang dibuat sekali) selalu membaca state
+   * terbaru tanpa perlu restart. Warna ikut berubah pada frame yang sama
+   * dengan robot head. */
+  isAngry?: () => boolean;
+};
+
+export default function GravityWell({
+  isAngry,
+}: GravityWellProps) {
   const canvasRef =
     useRef<HTMLCanvasElement>(null);
 
@@ -158,7 +167,9 @@ export default function GravityWell() {
     const OVERSCAN = gravityRadius * 2;
 
     const drawGrid = () => {
-      ctx.strokeStyle = "rgba(0,255,255,.12)";
+      ctx.strokeStyle = isAngry?.()
+        ? "rgba(255,60,60,.18)"
+        : "rgba(0,255,255,.12)";
       ctx.lineWidth = 1;
 
       // Horizontal
@@ -216,6 +227,10 @@ export default function GravityWell() {
       if (currentStrength <= 0.01)
         return;
 
+      const glowRgb = isAngry?.()
+        ? "255,42,42"
+        : "0,255,255";
+
       // Outer glow
       const outer =
         ctx.createRadialGradient(
@@ -229,14 +244,14 @@ export default function GravityWell() {
 
       outer.addColorStop(
         0,
-        `rgba(0,255,255,${
+        `rgba(${glowRgb},${
           0.18 * currentStrength
         })`
       );
 
       outer.addColorStop(
         1,
-        "rgba(0,255,255,0)"
+        `rgba(${glowRgb},0)`
       );
 
       ctx.fillStyle = outer;
@@ -266,14 +281,14 @@ export default function GravityWell() {
 
       inner.addColorStop(
         0,
-        `rgba(0,255,255,${
+        `rgba(${glowRgb},${
           0.18 * currentStrength
         })`
       );
 
       inner.addColorStop(
         1,
-        "rgba(0,255,255,0)"
+        `rgba(${glowRgb},0)`
       );
 
       ctx.fillStyle = inner;
@@ -344,7 +359,7 @@ export default function GravityWell() {
         handleTouch
       );
     };
-  }, []);
+  }, [isAngry]);
 
   return (
     <canvas

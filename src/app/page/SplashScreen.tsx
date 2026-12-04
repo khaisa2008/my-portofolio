@@ -8,7 +8,7 @@ import UseParticle from "@/app/functions/UseParticle";
 import { UseAssetPreloader } from "@/app/functions/UseAssetPreloader";
 import "@/app/animation/splash.css";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type Props = {
   setShowMain: React.Dispatch<React.SetStateAction<boolean>>;
@@ -20,8 +20,19 @@ const MIN_SPLASH_MS = 4800;
 export default function SplashScreen({ setShowMain }: Props) {
   const { displayText, finished } = useMethod();
 
-  // 1. Tambahkan state isAngry khusus di SplashScreen
+  // 1. State isAngry khusus di SplashScreen, sinkron dengan robot head
   const [isAngry, setIsAngry] = useState(false);
+
+  /* Ref yang di-set bersamaan dengan state agar canvas (particle) membaca
+   * nilai baru di frame yang sama, tanpa menunggu render/effect berikutnya. */
+  const isAngryRef = useRef(false);
+
+  const handleAngryChange = useCallback((angry: boolean) => {
+    isAngryRef.current = angry;
+    setIsAngry(angry);
+  }, []);
+
+  const getAngry = useCallback(() => isAngryRef.current, []);
 
   /* Gate waktu minimum: tombol tidak boleh muncul sebelum 4.8 detik. */
   const [minDelayDone, setMinDelayDone] = useState(false);
@@ -40,31 +51,11 @@ export default function SplashScreen({ setShowMain }: Props) {
   }, []);
 
   useEffect(() => {
-    const cleanup = initParticles();
+    const cleanup = initParticles(() => isAngryRef.current);
 
     return () => {
       cleanup?.();
     };
-  }, []);
-
-  // 2. Deteksi perubahan class pada robot-head tanpa merubah file RobotHead
-  useEffect(() => {
-    const robotHeadEl = document.querySelector(".robot-head");
-    if (!robotHeadEl) return;
-
-    const observer = new MutationObserver((mutations) => {
-      mutations.forEach((mutation) => {
-        if (mutation.attributeName === "class") {
-          const currentClasses = robotHeadEl.className;
-          const angryActive = currentClasses.includes("angry-head") || currentClasses.includes("robot-angry");
-          setIsAngry(angryActive);
-        }
-      });
-    });
-
-    observer.observe(robotHeadEl, { attributes: true });
-
-    return () => observer.disconnect();
   }, []);
 
   const enterPortfolio = () => {
@@ -90,18 +81,20 @@ export default function SplashScreen({ setShowMain }: Props) {
     <>
       <div
         id="intro"
-        className="intro d-flex justify-content-center align-items-center"
+        className={`intro d-flex justify-content-center align-items-center ${
+          isAngry ? "splash-angry" : ""
+        }`}
       >
         <canvas className="particle-canvas" id="particleCanvas"></canvas>
         <div className="vignette"></div>
 
-        <GravityWell />
+        <GravityWell isAngry={getAngry} />
         {/* <CursorTrail /> */}
         <div className="scanline"></div>
 
         <div className="text-center splash-content">
           <div className="item item1">
-            <RobotHead />
+            <RobotHead onAngryChange={handleAngryChange} />
           </div>
 
           <div className="item item2 fw-bold fs-4 mt-0">

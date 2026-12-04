@@ -430,9 +430,10 @@
   color: #00eaff;
   letter-spacing: 4px;
   white-space: nowrap;
-  transition:
-    0.4s,
-    transform 0.3s;
+  /* Jangan pakai "all 0.4s": saat class .btn-angry dilepas, warna/border/glow
+   * akan memudar 0.4s sehingga terlihat lebih lambat dari elemen lain.
+   * Hanya transform yang perlu transisi. */
+  transition: transform 0.3s;
   opacity: 0;
   cursor: pointer;
   /* Tombol di-render setelah aset 100% + minimum 4.8 detik. */
@@ -678,26 +679,71 @@
 
 /* ================= ANGRY MODE EXTRA STYLES ================= */
 
+/* Background ambient splash ikut merah, langsung tanpa fade supaya sinkron
+ * dengan robot head. */
+#intro.splash-angry {
+  background: linear-gradient(135deg, #000000, #170404, #2a0000);
+}
+
+#intro.splash-angry::before {
+  background-image:
+    linear-gradient(rgba(255, 60, 60, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 60, 60, 0.1) 1px, transparent 1px);
+}
+
+#intro.splash-angry::after {
+  background: radial-gradient(
+    circle,
+    rgba(255, 42, 42, 0.32),
+    transparent 70%
+  );
+}
+
+#intro.splash-angry .scanline {
+  background: rgba(255, 42, 42, 0.55);
+}
+
+/* Progress bar ikut merah bila robot marah sebelum tombol muncul. */
+#intro.splash-angry .enter-progress-track {
+  border-color: rgba(255, 60, 60, 0.65);
+  background: rgba(255, 42, 42, 0.08);
+  box-shadow: 0 0 10px rgba(255, 42, 42, 0.25);
+}
+
+#intro.splash-angry .enter-progress-fill {
+  background-color: rgba(255, 60, 60, 0.22);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 60, 60, 0.85) 0 8px,
+    rgba(255, 60, 60, 0.15) 8px 16px
+  );
+}
+
+#intro.splash-angry .enter-progress-label {
+  color: #ff2a2a;
+}
+
 /* Text Merah & Glow */
 .text-angry {
   color: #ff2a2a !important;
+  border-right-color: #ff2a2a !important;
   text-shadow:
     0 0 10px #ff0000,
     0 0 20px #ff0000 !important;
-  transition: all 0.3s ease;
+  transition: none;
 }
 
 .text-angry-subtle {
   color: #ff8a8a !important;
   text-shadow: 0 0 8px rgba(255, 0, 0, 0.6) !important;
-  transition: all 0.3s ease;
+  transition: none;
 }
 
 /* Icon Merah */
 .icon-angry {
   color: #ff3b3b !important;
   filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.871)) !important;
-  transition: all 0.3s ease;
+  transition: none;
 }
 
 /* Shadowbox / Social Wrapper Merah */
@@ -707,7 +753,7 @@
     0 0 15px rgba(255, 0, 0, 0.6),
     inset 0 0 10px rgba(255, 0, 0, 0.4) !important;
   background: rgba(80, 0, 0, 0.3) !important;
-  transition: all 0.3s ease;
+  transition: none;
 }
 
 /* Button Merah */
@@ -715,7 +761,8 @@
   color: #ff0000 !important;
   border-color: #ff0000 !important;
   box-shadow: 0 0 20px rgba(255, 0, 0, 0.8) !important;
-  transition: all 0.3s ease;
+  /* Warna/border/shadow instan; hanya transform yang tetap halus. */
+  transition: transform 0.3s;
 }
 
 .btn-angry:hover {

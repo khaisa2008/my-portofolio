@@ -1,7 +1,13 @@
 "use client";
 
 export default function UseParticle() {
-  function initParticles() {
+  /* isAngry opsional: dibaca setiap frame agar warna partikel bisa berubah
+   * merah tanpa me-restart animation loop. */
+  function initParticles(
+    isAngry?: () => boolean,
+  ) {
+    const getAngry = isAngry ?? (() => false);
+
     const canvas = document.getElementById(
       "particleCanvas",
     ) as HTMLCanvasElement;
@@ -79,8 +85,10 @@ export default function UseParticle() {
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+      const angry = getAngry();
+
       ctx.shadowBlur = window.innerWidth <= 768 ? 4 : 10;
-      ctx.shadowColor = "#00ffff";
+      ctx.shadowColor = angry ? "#ff2a2a" : "#00ffff";
 
       const len = particles.length;
       for (let i = 0; i < len; i++) {
@@ -96,7 +104,9 @@ export default function UseParticle() {
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(0, 255, 255, ${p.opacity})`;
+        ctx.fillStyle = angry
+          ? `rgba(255, 60, 60, ${p.opacity})`
+          : `rgba(0, 255, 255, ${p.opacity})`;
         ctx.fill();
       }
 
@@ -118,9 +128,9 @@ export default function UseParticle() {
             ctx.beginPath();
             ctx.moveTo(particles[i].x, particles[i].y);
             ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.strokeStyle = `rgba(0, 255, 255, ${
-              0.5 * (1 - dist / maxDistance)
-            })`;
+            ctx.strokeStyle = angry
+              ? `rgba(255, 60, 60, ${0.5 * (1 - dist / maxDistance)})`
+              : `rgba(0, 255, 255, ${0.5 * (1 - dist / maxDistance)})`;
             ctx.stroke();
           }
         }
